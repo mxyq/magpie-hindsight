@@ -13,6 +13,8 @@ import { createManagement } from "./management.mjs";
 
 const TOKEN_HEADER = "x-hindsight-token";
 const MAX_BODY = 32768;
+const LAUNCHER_BANK_PLACEHOLDER = "launcher-bank";
+const OFFICIAL_HOST = "api.hindsight.ai";
 const UI = ["workbench.html", "style.css", "workbench.js"];
 const PERIODS = new Set([24, 168, 720]);
 
@@ -86,6 +88,27 @@ export function createService({ fetcher = fetch, readInventory = inventory, stat
     return unverified;
   }
 
+  async function launcherBanks(raw) {
+    let config;
+    try {
+      const options = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      config = configuration({ ...options, bank: LAUNCHER_BANK_PLACEHOLDER });
+    } catch { return { error: "invalid-options" }; }
+    const url = new URL(config.hindsight_api);
+    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (!loopback && !(url.protocol === "https:" && url.hostname === OFFICIAL_HOST))
+      return { error: "unsupported-host" };
+    try {
+      const result = await listBanks(config, {
+        timeoutMs: 4000,
+        fetcher: (target, init) => fetcher(target, { ...init, redirect: "error" })
+      });
+      return { banks: result.banks, partial: result.partial };
+    } catch (error) {
+      return { error: error instanceof ApiError ? error.code : "unavailable" };
+    }
+  }
+
   function pollBanks(config) {
     if (polling) return polling;
     polling = (async () => {
@@ -116,7 +139,7 @@ export function createService({ fetcher = fetch, readInventory = inventory, stat
     const url = new URL(req.url);
     const path = url.pathname;
     if (req.method === "GET" && ["/", "/workbench", "/test"].includes(path)) return page();
-    if (!["/ready", "/api/local", "/api/status", "/api/preview", "/api/check", "/api/banks", "/api/memories", "/api/simulate", "/test"].includes(path)) return new Response("Not found", { status: 404 });
+    if (!["/ready", "/launcher/banks", "/api/local", "/api/status", "/api/preview", "/api/check", "/api/banks", "/api/memories", "/api/simulate", "/test"].includes(path)) return new Response("Not found", { status: 404 });
     const origin = req.headers.get("origin");
     if (origin !== null && origin !== "null" && !hosts.some(host => origin === "http://" + host))
       return new Response("Forbidden", { status: 403 });
@@ -142,6 +165,13 @@ export function createService({ fetcher = fetch, readInventory = inventory, stat
         try { ready = hash(configuration(options)).slice(0, 12) === revision; } catch { /* Wait for valid options. */ }
       }
       return new Response(null, { status: ready ? 204 : 425, headers });
+    }
+    if (path === "/launcher/banks") {
+      if (req.method !== "POST") return new Response(null, { status: 405, headers });
+      const input = await readBody(req);
+      if (!input || typeof input !== "object" || Array.isArray(input))
+        return Response.json({ error: "invalid-input" }, { headers });
+      return Response.json(await launcherBanks(input.options), { headers });
     }
     if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers });
     if (!authorized(req, token)) return Response.json({ error: "forbidden" }, { status: 403, headers });

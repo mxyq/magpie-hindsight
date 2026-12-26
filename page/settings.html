@@ -18,16 +18,20 @@
       <small>必填，填写根地址，不要带 /v1。官方云端填 https://api.hindsight.ai；本机服务填 http://127.0.0.1:8888。</small>
     </div>
     <div class="key-field">
-      <label for="bank">记忆库名称（bank ID）</label>
-      <input id="bank" type="text" maxlength="128" spellcheck="false" autocomplete="off" placeholder="输入已有记忆库 ID，例如 magpie-3421">
-      <small>必填，必须是目标服务里已存在的记忆库；插件不会自动创建记忆库。</small>
-    </div>
-    <div class="key-field">
       <label for="api-key">Hindsight API Key（本地服务可留空）</label>
       <input id="api-key" type="password" maxlength="1024" spellcheck="false" autocomplete="off" placeholder="输入 Hindsight Cloud API Key（本地服务可留空）">
       <small>仅保存在本机 Magpie 插件配置中，不写入仓库代码。连接官方云端时必填；留空保存可清除已有 Key。</small>
-      <button id="save-config" type="button" class="secondary" disabled>保存配置并打开工作台</button>
     </div>
+    <div class="key-field">
+      <label for="bank">记忆库名称（bank ID）</label>
+      <input id="bank" type="text" maxlength="128" spellcheck="false" autocomplete="off" placeholder="输入已有记忆库 ID，例如 magpie-3421">
+      <div class="bank-picker">
+        <button id="fetch-banks" type="button" class="secondary" disabled>从 Hindsight 拉取记忆库</button>
+        <select id="bank-select" aria-label="选择拉取到的记忆库" hidden></select>
+      </div>
+      <small id="bank-hint">必填，必须是目标服务里已存在的记忆库。填写地址和 API Key 后会自动拉取可用库并可直接选择；也可手动填写。</small>
+    </div>
+    <button id="save-config" type="button" class="secondary" disabled>保存配置并打开工作台</button>
     <button id="open" type="button" disabled>打开工作台</button>
     <button id="direct" type="button" class="secondary" hidden>直接打开工作台</button>
     <details id="recovery">

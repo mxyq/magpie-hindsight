@@ -221,6 +221,9 @@ dialog::backdrop { background: #0009; }
 .launcher .key-field { display: grid; gap: 6px; margin: 14px 0; text-align: left; font-weight: 610; }
 .launcher .key-field input { width: 100%; box-sizing: border-box; margin: 0; }
 .launcher .key-field small { font-weight: 400; color: var(--muted); }
+.launcher .bank-picker { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.launcher .bank-picker select { flex: 1; min-width: 160px; padding: 6px 8px; }
+.launcher .bank-picker button { margin: 0; }
 @media (max-width: 780px) {
   .health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }

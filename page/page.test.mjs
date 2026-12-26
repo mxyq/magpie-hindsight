@@ -125,6 +125,64 @@ test("settings launcher requires memory address, bank and saves them before open
   assert.match(field("status").textContent, /记忆库名称/);
 });
 
+test("launcher bank lookup lists banks for official or loopback hosts only", async () => {
+  const { handle, used } = server();
+  const post = options => handle("/launcher/banks", {
+    method: "POST", headers: { origin: "null", "content-type": "application/json" },
+    body: JSON.stringify({ options })
+  });
+  const official = await post({ hindsight_api: "https://api.hindsight.ai", allowRemote: true, api_key: "unit-test-token" });
+  const listing = await official.json();
+  assert.equal(listing.banks.length, 2);
+  assert.equal(used[0].init.headers.Authorization, "Bearer unit-test-token");
+  assert.equal(used[0].init.redirect, "error");
+  assert.equal(official.headers.get("access-control-allow-origin"), "null");
+
+  const local = await post({ hindsight_api: "http://127.0.0.1:8888" });
+  assert.equal((await local.json()).banks.length, 2);
+  assert.equal(used.length, 2);
+
+  const foreign = await post({ hindsight_api: "https://self-hosted.example.com", allowRemote: true });
+  assert.equal((await foreign.json()).error, "unsupported-host");
+  assert.equal(used.length, 2);
+});
+
+test("settings launcher pulls and auto-fills banks when API key is filled", async () => {
+  const script = await load("settings.js");
+  const fields = new Map();
+  const field = id => {
+    if (!fields.has(id)) fields.set(id, {
+      dataset: {}, value: "", hidden: false, disabled: false, events: {}, children: [],
+      replaceChildren(...children) { this.children = children; },
+      addEventListener(name, callback) { this.events[name] = callback; }
+    });
+    return fields.get(id);
+  };
+  class FakeOption { constructor(text, value) { this.text = text; this.value = value; } }
+  let options = { hindsight_api: "https://api.hindsight.ai", allowRemote: true, api_key: "unit-test-token", bank: "" };
+  const calls = [];
+  const magpie = { ready: Promise.resolve(), service: base, options: { get: async () => options, set: async next => { options = next; } } };
+  new Script(script).runInNewContext({
+    document: { getElementById: field }, window: { magpie }, magpie, AbortSignal, URL, URLSearchParams,
+    Option: FakeOption, location: { search: "?recovery=1", assign() {} },
+    fetch: async (url, init = {}) => {
+      calls.push({ url, init });
+      assert.equal(url, base + "/launcher/banks");
+      assert.equal(JSON.parse(init.body).options.hindsight_api, "https://api.hindsight.ai");
+      assert.equal(JSON.parse(init.body).options.api_key, "unit-test-token");
+      return { ok: true, status: 200, json: async () => ({ banks: [{ id: "magpie-3421", name: "" }] }) };
+    }
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].init.method, "POST");
+  assert.equal(field("bank").value, "magpie-3421");
+  assert.equal(field("bank-select").hidden, false);
+  assert.match(field("bank-hint").textContent, /自动填入/);
+});
+
 test("workbench response has scoped CSP, a nonce and no unresolved assets", async () => {
   const { handle } = server();
   const response = await handle("/workbench");

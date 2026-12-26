@@ -20,7 +20,7 @@
 
 ### 快速上手（3 步）
 
-**前提**：本机（或局域网/远端）已经跑着一个 Hindsight 服务，并且至少有一个现成的记忆库。打开插件页时需先填写**记忆库地址**（Hindsight 服务地址，例如本机 `http://127.0.0.1:8888` 或官方云端 `https://api.hindsight.ai`）、**记忆库名称**（bank ID，例如 `magpie-3421`）和 **API Key**（本地服务可留空；官方云端填 Hindsight Cloud API Key），保存后才会进入工作台。这些值只保存在本机 Magpie 插件配置中，不写入仓库代码；工作台的连接设置里也随时可以修改。
+**前提**：本机（或局域网/远端）已经跑着一个 Hindsight 服务，并且至少有一个现成的记忆库。打开插件页时需先填写**记忆库地址**（Hindsight 服务地址，例如本机 `http://127.0.0.1:8888` 或官方云端 `https://api.hindsight.ai`）、**API Key** 和**记忆库名称**（bank ID，例如 `magpie-3421`；本地服务 Key 可留空；官方云端填 Hindsight Cloud API Key）。填写地址和 API Key 后会自动从 Hindsight 拉取可用记忆库列表，可直接下拉选择；只有一个库时会自动填入，也可点击「从 Hindsight 拉取记忆库」重新拉取。保存后才会进入工作台。这些值只保存在本机 Magpie 插件配置中，不写入仓库代码；工作台的连接设置里也随时可以修改。
 
 1. **安装插件**
    在 Magpie 的插件市场安装，或者本地源码安装：
@@ -123,7 +123,7 @@ Before each prompt reaches the model, it recalls relevant memories and attaches 
 
 ### Quick Start
 
-Make sure a Hindsight server is running with an existing bank. When opening the plugin page, fill in the **memory address** (`hindsight_api`, e.g. `http://127.0.0.1:8888` for local or `https://api.hindsight.ai` for Hindsight Cloud), the **bank ID** (e.g. `magpie-3421`), and the **API key** (optional for local servers; required for Hindsight Cloud). The workbench only opens after these required fields are saved; they stay in local Magpie plugin options and can be edited later in the Connection panel.
+Make sure a Hindsight server is running with an existing bank. When opening the plugin page, fill in the **memory address** (`hindsight_api`, e.g. `http://127.0.0.1:8888` for local or `https://api.hindsight.ai` for Hindsight Cloud), the **API key** (optional for local servers; required for Hindsight Cloud), and the **bank ID** (e.g. `magpie-3421`). Once the address and API key are present, the launcher pulls the visible bank list from Hindsight automatically: pick one from the dropdown, and it is auto-filled when only one bank exists (a manual refresh button is also available). The workbench only opens after these required fields are saved; they stay in local Magpie plugin options and can be edited later in the Connection panel.
 
 1. Install from Magpie's plugin marketplace, or from a local checkout:
    ```sh
