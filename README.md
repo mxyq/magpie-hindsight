@@ -20,7 +20,7 @@
 
 ### 快速上手（3 步）
 
-**前提**：本机（或局域网/远端）已经跑着一个 Hindsight 服务，默认地址 `http://127.0.0.1:8888`，并且至少有一个现成的记忆库（默认用 `hermes`）。也可以直接连接官方云端：在连接设置里点「填入官方云端地址」（`https://api.hindsight.ai`），并填写 Hindsight Cloud API Key。
+**前提**：本机（或局域网/远端）已经跑着一个 Hindsight 服务，并且至少有一个现成的记忆库。打开插件页时需先填写**记忆库地址**（Hindsight 服务地址，例如本机 `http://127.0.0.1:8888` 或官方云端 `https://api.hindsight.ai`）、**记忆库名称**（bank ID，例如 `magpie-3421`）和 **API Key**（本地服务可留空；官方云端填 Hindsight Cloud API Key），保存后才会进入工作台。这些值只保存在本机 Magpie 插件配置中，不写入仓库代码；工作台的连接设置里也随时可以修改。
 
 1. **安装插件**
    在 Magpie 的插件市场安装，或者本地源码安装：
@@ -55,9 +55,9 @@
 
 | 字段 | 默认值 | 说明 |
 | --- | --- | --- |
-| `hindsight_api` | `http://127.0.0.1:8888` | Hindsight 服务根地址（不要带 `/v1`）。官方云端为 `https://api.hindsight.ai`（需开启 `allowRemote`）。 |
+| `hindsight_api` | `http://127.0.0.1:8888` | Hindsight 服务根地址（不要带 `/v1`）。插件启动页要求手动填写后才进入工作台；官方云端为 `https://api.hindsight.ai`（需开启 `allowRemote`）。 |
 | `api_key` | `""` | 可选，官方云端或鉴权服务必填。填写后所有请求附带 `Authorization: Bearer <api_key>`；本地服务留空即可。官方云端请填写 Hindsight Cloud API Key；推理专用 Key 无权访问记忆库接口。API Key 可在插件页或工作台连接设置中直接输入，只保存在本机 Magpie 插件配置里，不进入仓库代码。 |
-| `bank` | `hermes` | 默认共享记忆库 ID（必须已存在，插件不会私自建库）。 |
+| `bank` | `hermes` | 默认共享记忆库 ID（必须已存在，插件不会私自建库）。插件启动页要求手动填写。 |
 | `agent_mode` | `auto` | `auto`（自动防重复）/ `manual`（全手动）/ `legacy`（兼容旧版 `agents` 名单）。 |
 | `capture` | `false` | 网关自动写入总开关，默认关闭。 |
 | `recall_max_tokens` | `1024` | 单次召回 Token 预算（`1–16384`）。 |
@@ -123,7 +123,7 @@ Before each prompt reaches the model, it recalls relevant memories and attaches 
 
 ### Quick Start
 
-Make sure a Hindsight server is running (default `http://127.0.0.1:8888`) with an existing bank (default `hermes`). To use Hindsight Cloud instead, click **Fill official cloud URL** in the Connection panel (sets `hindsight_api` to `https://api.hindsight.ai` and enables `allowRemote`) and enter a Hindsight Cloud API key in `api_key`; every request then sends `Authorization: Bearer <api_key>`.
+Make sure a Hindsight server is running with an existing bank. When opening the plugin page, fill in the **memory address** (`hindsight_api`, e.g. `http://127.0.0.1:8888` for local or `https://api.hindsight.ai` for Hindsight Cloud), the **bank ID** (e.g. `magpie-3421`), and the **API key** (optional for local servers; required for Hindsight Cloud). The workbench only opens after these required fields are saved; they stay in local Magpie plugin options and can be edited later in the Connection panel.
 
 1. Install from Magpie's plugin marketplace, or from a local checkout:
    ```sh

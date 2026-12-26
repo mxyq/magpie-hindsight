@@ -53,7 +53,7 @@ test("settings launcher keeps a sandbox-safe options bridge and port recovery", 
     return fields.get(id);
   };
   const opened = [];
-  let options = { bank: "hermes", agents: ["claude"], unrelated: true };
+  let options = { hindsight_api: "http://127.0.0.1:8888", bank: "hermes", agents: ["claude"], unrelated: true };
   const magpie = { ready: Promise.resolve(), service: base, options: { get: async () => options, set: async next => { options = next; } } };
   new Script(script).runInNewContext({
     document: { getElementById: field }, window: { magpie }, magpie, AbortSignal,
@@ -73,11 +73,11 @@ test("settings launcher keeps a sandbox-safe options bridge and port recovery", 
 
 test("a launcher that blocks fetch can navigate to the declared Magpie service", async () => {
   const opened = [], events = {};
-  const magpie = { ready: Promise.resolve(), service: base, options: { get: async () => ({}) } };
+  const magpie = { ready: Promise.resolve(), service: base, options: { get: async () => ({ hindsight_api: "http://127.0.0.1:8888", bank: "hermes" }) } };
   new Script(await load("settings.js")).runInNewContext({
     document: { getElementById: () => ({ addEventListener() {} }) },
     window: { magpie, addEventListener(name, fn) { events[name] = fn; } },
-    magpie, AbortSignal, URLSearchParams, setTimeout: fn => fn(),
+    magpie, AbortSignal, URL, URLSearchParams, setTimeout: fn => fn(),
     location: { search: "", assign: url => opened.push(url) },
     fetch: async () => {
       events.securitypolicyviolation({ effectiveDirective: "connect-src" });
@@ -86,6 +86,43 @@ test("a launcher that blocks fetch can navigate to the declared Magpie service",
   });
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(opened, [base + "/workbench"]);
+});
+
+test("settings launcher requires memory address, bank and saves them before opening", async () => {
+  const script = await load("settings.js");
+  const fields = new Map();
+  const field = id => {
+    if (!fields.has(id)) fields.set(id, { dataset: {}, value: "", disabled: false, events: {}, addEventListener(name, callback) { this.events[name] = callback; } });
+    return fields.get(id);
+  };
+  const opened = [];
+  let options = { unrelated: true };
+  const magpie = { ready: Promise.resolve(), service: base, options: { get: async () => options, set: async next => { options = next; } } };
+  new Script(script).runInNewContext({
+    document: { getElementById: field }, window: { magpie }, magpie, AbortSignal,
+    fetch: async () => ({ status: 204, headers: { get: name => name === "x-hindsight-workbench" ? "ready" : null } }),
+    URL, URLSearchParams, location: { search: "?recovery=1", assign: url => opened.push(url) }
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(field("status").textContent, /记忆库地址/);
+  field("hindsight-api").value = "https://api.hindsight.ai/";
+  field("bank").value = "magpie-3421";
+  field("api-key").value = "unit-test-token";
+  await field("save-config").events.click();
+  assert.equal(options.hindsight_api, "https://api.hindsight.ai");
+  assert.equal(options.bank, "magpie-3421");
+  assert.equal(options.api_key, "unit-test-token");
+  assert.equal(options.allowRemote, true);
+  assert.equal(options.unrelated, true);
+  assert.deepEqual(opened, [base + "/workbench"]);
+
+  field("hindsight-api").value = "http://remote.example.com:8888";
+  await field("save-config").events.click();
+  assert.match(field("status").textContent, /HTTPS/);
+  field("hindsight-api").value = "https://api.hindsight.ai";
+  field("bank").value = "";
+  await field("save-config").events.click();
+  assert.match(field("status").textContent, /记忆库名称/);
 });
 
 test("workbench response has scoped CSP, a nonce and no unresolved assets", async () => {
