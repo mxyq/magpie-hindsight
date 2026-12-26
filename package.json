@@ -1,6 +1,6 @@
 {
   "name": "magpie-hindsight",
-  "version": "0.2.0",
+  "version": "2026.12.26.1",
   "description": "Magpie gateway plugin for Hindsight long-term memory — automatic pre-turn recall, opt-in turn capture, and a visual workbench.",
   "type": "module",
   "license": "Apache-2.0",
@@ -33,7 +33,8 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs page/page.test.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "version:bump": "node scripts/version.mjs"
   },
   "magpie": {
     "name": "Hindsight Memory",

@@ -1,6 +1,6 @@
 # Hindsight Memory (magpie-hindsight)
 
-[中文](#中文) · [English](#english) · v0.2.0 · Apache-2.0
+[中文](#中文) · [English](#english) · v2026.12.26.1 · Apache-2.0
 
 ---
 
@@ -105,6 +105,8 @@ npm run check
 bun test test/observability.test.mjs
 ```
 
+版本号采用时间版本号 `YYYY.MM.DD.N`（例如 `2026.12.26.1`，`N` 为当天第几次改动）。每次改动后执行 `npm run version:bump` 即可自动把版本号加一；跨天后重新从 `.1` 计数。
+
 ---
 
 ## English
@@ -150,6 +152,8 @@ npm test
 npm run check
 bun test test/observability.test.mjs
 ```
+
+Versions use the time-based format `YYYY.MM.DD.N` (for example `2026.12.26.1`, where `N` counts changes made that day). Run `npm run version:bump` after every change to increment it automatically; the counter restarts at `.1` on a new day.
 
 ### AI Disclosure / AI 参与声明
 

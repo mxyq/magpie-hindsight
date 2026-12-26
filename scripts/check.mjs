@@ -19,5 +19,9 @@ for (const file of await walk(".")) {
 }
 const manifest = JSON.parse(await readFile("package.json", "utf8"));
 if (manifest.magpie?.hooks !== "./hooks.mjs" || !manifest.keywords.includes("magpie-plugin") || manifest.license !== "Apache-2.0") process.exit(1);
+if (!/^\d{4}\.\d{2}\.\d{2}\.\d+$/.test(manifest.version)) {
+  console.error("package.json version must use the time-based format YYYY.MM.DD.N");
+  process.exit(1);
+}
 if (manifest.magpie.options.capture !== false || manifest.magpie.options.bank !== "hermes" || manifest.magpie.options.recall_max_tokens !== 1024 || manifest.magpie.options.gatewayTimeoutMs !== 5000) process.exit(1);
 console.log("Syntax and Magpie package metadata checked.");
