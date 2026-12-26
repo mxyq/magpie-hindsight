@@ -242,9 +242,18 @@
         <button id="check-draft" type="button" class="secondary">测试当前表单</button>
       </div>
       <div class="form-grid">
-        <label class="field wide">Hindsight 服务地址
-          <input id="hindsight_api" type="url" spellcheck="false" placeholder="http://127.0.0.1:8888">
-          <small>填写根地址即可（例如 http://127.0.0.1:8888），不要带 /v1 后缀。远端服务建议用 HTTPS。</small>
+        <div class="field wide">
+          <label for="hindsight_api">Hindsight 服务地址</label>
+          <input id="hindsight_api" type="url" spellcheck="false" placeholder="http://127.0.0.1:8888" list="hindsight-api-presets">
+          <datalist id="hindsight-api-presets"><option value="https://api.hindsight.ai" label="官方云端（Hindsight Cloud）"></option></datalist>
+          <div class="controls">
+            <button id="official-api" type="button" class="secondary">填入官方云端地址</button>
+          </div>
+          <small>填写根地址即可（本地如 http://127.0.0.1:8888，官方云端 https://api.hindsight.ai），不要带 /v1 后缀。远端服务需勾选下方「允许连接远端」并使用 HTTPS。</small>
+        </div>
+        <label class="field wide">Hindsight API Key（可选，官方云端必填）
+          <input id="api_key" type="password" maxlength="1024" spellcheck="false" autocomplete="off" placeholder="输入 Hindsight Cloud API Key（本地服务可留空）">
+          <small>本地 Hindsight 通常留空；连接官方云端时填写 Hindsight Cloud API Key，请求会自动携带 Authorization: Bearer 请求头。自建鉴权服务也可填在这里。留空不会发送该请求头。</small>
         </label>
         <label class="field wide">默认共享记忆库
           <input id="bank" type="text" maxlength="128" spellcheck="false" placeholder="hermes" list="bank-options">

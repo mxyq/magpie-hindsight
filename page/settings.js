@@ -43,11 +43,28 @@ async function launch() {
     find("open").textContent = "重试连接";
   } finally {
     connecting = false;
-    find("save-port").disabled = find("open").disabled = false;
+    find("save-port").disabled = find("open").disabled = find("save-key").disabled = false;
   }
 }
 
 find("open").addEventListener("click", launch);
+find("save-key").addEventListener("click", async () => {
+  const apiKey = find("api-key").value.trim();
+  if (apiKey.length > 1024 || /\s/.test(apiKey)) {
+    find("status").textContent = "API Key 不能包含空白字符，且长度不能超过 1024。";
+    return;
+  }
+  find("save-key").disabled = find("open").disabled = true;
+  try {
+    current = await magpie.options.get() || {};
+    await magpie.options.set({ ...current, api_key: apiKey });
+    current.api_key = apiKey;
+    await launch();
+  } catch {
+    find("status").textContent = "保存 API Key 失败，请从 Magpie 重新打开插件。";
+    find("save-key").disabled = find("open").disabled = false;
+  }
+});
 find("direct").addEventListener("click", () => {
   const port = current.port ?? 3482;
   if (Number.isInteger(port) && port >= 1024 && port <= 65535)
@@ -78,7 +95,9 @@ window.magpie?.ready.then(async () => {
   service = magpie.service;
   current = await magpie.options.get() || {};
   find("port").value = current.port ?? 3482;
+  find("api-key").value = current.api_key ?? "";
   find("save-port").disabled = false;
+  find("save-key").disabled = false;
   find("open").disabled = false;
   find("status").textContent = "配置已读取。";
   const returning = globalThis.performance?.getEntriesByType("navigation")[0]?.type === "back_forward";

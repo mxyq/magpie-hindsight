@@ -40,6 +40,7 @@
     "hooks": "./hooks.mjs",
     "options": {
       "hindsight_api": "http://127.0.0.1:8888",
+      "api_key": "",
       "bank": "hermes",
       "recall_max_tokens": 1024,
       "capture": false,

@@ -12,6 +12,12 @@
   <main class="launcher">
     <h1>Hindsight Memory</h1>
     <p id="status" role="status">正在读取 Magpie 插件配置…</p>
+    <div class="key-field">
+      <label for="api-key">Hindsight API Key</label>
+      <input id="api-key" type="password" maxlength="1024" spellcheck="false" autocomplete="off" placeholder="输入 Hindsight Cloud API Key（本地服务可留空）">
+      <small>仅保存在本机 Magpie 插件配置中，不写入仓库代码。连接官方云端时必填；留空保存可清除已有 Key。</small>
+      <button id="save-key" type="button" class="secondary" disabled>保存 Key 并打开工作台</button>
+    </div>
     <button id="open" type="button" disabled>打开工作台</button>
     <button id="direct" type="button" class="secondary" hidden>直接打开工作台</button>
     <details id="recovery">

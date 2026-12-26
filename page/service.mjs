@@ -70,7 +70,8 @@ export function createService({ fetcher = fetch, readInventory = inventory, stat
   async function validateBanks(candidate) {
     let baseline;
     try { baseline = configuration(options); } catch { /* Recovering from invalid settings. */ }
-    const known = baseline?.hindsight_api === candidate.hindsight_api ? gatewayBanks(baseline) : [];
+    const known = baseline?.hindsight_api === candidate.hindsight_api && baseline?.api_key === candidate.api_key
+      ? gatewayBanks(baseline) : [];
     const targets = gatewayBanks(candidate).filter(bank => !known.includes(bank));
     if (!targets.length) return [];
     const listing = await listBanks(candidate, { fetcher });

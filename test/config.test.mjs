@@ -90,3 +90,18 @@ test("native Hindsight parity options validate and normalize cleanly", () => {
   assert.equal(cfg.recall_prefer_observations, true);
   assert.equal(cfg.retain_observation_scopes, "shared");
 });
+
+test("official cloud URL and API key are supported", () => {
+  const cfg = configuration({
+    hindsight_api: "https://api.hindsight.ai",
+    allowRemote: true,
+    api_key: "  unit-test-token  "
+  });
+  assert.equal(cfg.hindsight_api, "https://api.hindsight.ai");
+  assert.equal(cfg.api_key, "unit-test-token");
+  assert.equal(configuration().api_key, "");
+  assert.equal(configuration({ api_key: undefined }).api_key, "");
+  for (const api_key of [123, "bad key", "test\nnewline", "x".repeat(1025)]) {
+    assert.throws(() => configuration({ api_key }), /api_key/);
+  }
+});

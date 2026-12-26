@@ -2,12 +2,13 @@
   const $ = id => document.getElementById(id);
   const token = document.querySelector('meta[name="hindsight-token"]').content;
   const defaults = {
-    hindsight_api: "http://127.0.0.1:8888", bank: "hermes", recall_max_tokens: 1024,
+    hindsight_api: "http://127.0.0.1:8888", api_key: "", bank: "hermes", recall_max_tokens: 1024,
     recall_budget: "low", recall_tags_match: "any_strict", retain_observation_scopes: "",
     injection_max_bytes: 16384, gatewayTimeoutMs: 5000, capture: false,
     recall_prefer_observations: false, port: 3482,
     allowRemote: false, allowInsecureHttp: false
   };
+  const officialApi = "https://api.hindsight.ai";
   const numeric = ["recall_max_tokens", "injection_max_bytes", "gatewayTimeoutMs", "port"];
   const checks = ["capture", "recall_prefer_observations", "allowRemote", "allowInsecureHttp"];
   const recallTypeBoxes = [
@@ -1454,6 +1455,14 @@
     void loadMemories(0);
   });
   $("read-banks").addEventListener("click", () => void loadBanks(true));
+  $("official-api").addEventListener("click", () => {
+    if (!saved || busy) return;
+    $("hindsight_api").value = officialApi;
+    $("hindsight_api").removeAttribute("aria-invalid");
+    $("allowRemote").checked = true;
+    changed();
+    show("status", "已填入官方云端地址并勾选「允许连接远端」。请填写 API Key 后保存。");
+  });
   $("refresh-agents").addEventListener("click", async () => {
     $("refresh-agents").disabled = true;
     try { await getUsageHint(); await refresh(true); }
